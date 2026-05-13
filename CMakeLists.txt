@@ -885,6 +885,14 @@ else()
     install(DIRECTORY "${CEF_RESOURCE_DIR}/locales" DESTINATION .)
     if(EXTERNAL_MPV_DIR)
         install(FILES "${EXTERNAL_MPV_DIR}/lib/libmpv.so" DESTINATION .)
+    else()
+        # The POST_BUILD step copies libmpv.so.2 to the build directory but
+        # there is no install() rule for it, so cmake --install leaves whatever
+        # libmpv.so was previously present at the prefix. Install the versioned
+        # file and create the unversioned symlink so the binary's RPATH=. lookup
+        # of libmpv.so.2 and any soname resolve of libmpv.so both work.
+        install(FILES "${MPV_BUILD_DIR}/libmpv.so.2" DESTINATION .)
+        install(CODE "execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink libmpv.so.2 \"\${CMAKE_INSTALL_PREFIX}/libmpv.so\")")
     endif()
 endif()
 
